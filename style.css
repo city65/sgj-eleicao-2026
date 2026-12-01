@@ -251,3 +251,122 @@ footer p {
 
   nav { gap: 15px; }
 }
+
+
+/* ABA DE VOTAÇÃO SGJ 2026 */
+
+.voting-section {
+  max-width: 1050px;
+  margin: 50px auto;
+  padding: 65px 25px;
+}
+
+.voting-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.voting-status {
+  background: #edf5ff;
+  border: 1px solid #d8e7f8;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 25px;
+  color: #12345a;
+}
+
+.candidates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.candidate-card {
+  background: white;
+  border: 2px solid #e4ebf3;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: 0.2s;
+}
+
+.candidate-card.selected {
+  border-color: #d5ad59;
+  background: #fffaf0;
+}
+
+.candidate-card h3 {
+  color: #12345a;
+  font-size: 19px;
+}
+
+.candidate-card p {
+  color: #71839a;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.select-candidate {
+  background: #12345a;
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.candidate-card.selected .select-candidate {
+  background: #d5ad59;
+  color: #12345a;
+}
+
+.vote-confirmation {
+  background: white;
+  border: 2px solid #d5ad59;
+  border-radius: 16px;
+  padding: 25px;
+  text-align: center;
+  margin-top: 25px;
+}
+
+.vote-button, .cancel-button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.vote-button {
+  background: #12345a;
+  color: white;
+}
+
+.cancel-button {
+  background: #edf5ff;
+  color: #12345a;
+}
+
+#vote-message {
+  margin-top: 20px;
+  text-align: center;
+  font-weight: bold;
+}
+
+@media (max-width: 650px) {
+  .candidates-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .candidate-card {
+    padding: 18px;
+  }
+}
