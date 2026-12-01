@@ -1,0 +1,322 @@
+
+/* ==========================================
+   SGJ 2026 - LOGIN E PAINEL ADMINISTRATIVO
+========================================== */
+
+const SUPABASE_URL = "https://xuaadbkjgdvzbgsdzdec.supabase.co";
+
+// Insira sua chave publicável atual
+const SUPABASE_ANON_KEY = "sb_publishable_6eTl2raRB2TthvYVRNuqmw_TQK_WgsP";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const app = document.getElementById("app");
+
+// ==========================================
+// INICIALIZAÇÃO
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await verificarSessao();
+});
+
+function criarElemento(tag, texto, classe) {
+  const elemento = document.createElement(tag);
+
+  if (texto !== undefined) {
+    elemento.textContent = texto;
+  }
+
+  if (classe) {
+    elemento.className = classe;
+  }
+
+  return elemento;
+}
+
+function mostrarMensagem(texto, tipo = "info") {
+  const mensagem = document.getElementById("login-message");
+
+  if (!mensagem) return;
+
+  mensagem.textContent = texto;
+  mensagem.className = "login-message " + tipo;
+}
+
+// ==========================================
+// TELA DE LOGIN
+// ==========================================
+
+function mostrarLogin() {
+  app.replaceChildren();
+
+  const titulo = criarElemento("h3", "Entrar no SGJ 2026");
+  const descricao = criarElemento(
+    "p",
+    "Utilize seu Gmail e sua senha cadastrada."
+  );
+
+  const formulario = document.createElement("form");
+  formulario.id = "login-form";
+
+  const email = document.createElement("input");
+  email.type = "email";
+  email.placeholder = "Seu Gmail";
+  email.autocomplete = "username";
+  email.required = true;
+
+  const senha = document.createElement("input");
+  senha.type = "password";
+  senha.placeholder = "Sua senha";
+  senha.autocomplete = "current-password";
+  senha.required = true;
+
+  const entrar = criarElemento("button", "Entrar", "login-button");
+  entrar.type = "submit";
+
+  const mensagem = criarElemento("p", "");
+  mensagem.id = "login-message";
+  mensagem.setAttribute("aria-live", "polite");
+
+  formulario.append(email, senha, entrar, mensagem);
+
+  formulario.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    entrar.disabled = true;
+    entrar.textContent = "Verificando...";
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: email.value.trim(),
+      password: senha.value
+    });
+
+    if (error) {
+      mostrarMensagem(
+        "Não foi possível entrar. Confira o Gmail e a senha.",
+        "error"
+      );
+
+      entrar.disabled = false;
+      entrar.textContent = "Entrar";
+      return;
+    }
+
+    await verificarSessao();
+  });
+
+  app.append(titulo, descricao, formulario);
+}
+
+// ==========================================
+// VERIFICAR SESSÃO E IDENTIFICAR ADMIN
+// ==========================================
+
+async function verificarSessao() {
+  app.replaceChildren(
+    criarElemento("p", "Verificando acesso...")
+  );
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    mostrarLogin();
+    return;
+  }
+
+  const sessao = data.session;
+
+  if (!sessao) {
+    mostrarLogin();
+    return;
+  }
+
+  const { data: administrador, error: erroAdmin } =
+    await supabaseClient.rpc("is_admin");
+
+  if (erroAdmin) {
+    app.textContent =
+      "Não foi possível verificar as permissões da conta. Tente novamente.";
+    console.error(erroAdmin);
+    return;
+  }
+
+  if (administrador === true) {
+    await mostrarPainelAdmin(sessao.user);
+  } else {
+    await verificarAluno(sessao.user);
+  }
+}
+
+// ==========================================
+// VERIFICAR SITUAÇÃO DO ALUNO
+// ==========================================
+
+async function verificarAluno(usuario) {
+  const { data, error } = await supabaseClient
+    .from("alunos")
+    .select("nome,email,turma,aprovado")
+    .eq("id", usuario.id)
+    .maybeSingle();
+
+  if (error) {
+    app.textContent =
+      "Não foi possível consultar seu cadastro. Entre em contato com a administração.";
+    console.error(error);
+    return;
+  }
+
+  app.replaceChildren();
+
+  const titulo = criarElemento("h3", "Área do estudante");
+
+  const sair = criarElemento("button", "Sair da conta", "logout-button");
+  sair.addEventListener("click", sairDaConta);
+
+  app.append(titulo);
+
+  if (!data) {
+    app.append(
+      criarElemento("p", "Seu cadastro ainda não foi localizado.")
+    );
+    app.append(sair);
+    return;
+  }
+
+  app.append(
+    criarElemento("p", "E-mail: " + data.email),
+    criarElemento("p", "Turma: " + (data.turma || "Não informada"))
+  );
+
+  if (data.aprovado === true) {
+    app.append(
+      criarElemento("p", "Cadastro aprovado. Aguarde a liberação da votação.")
+    );
+  } else {
+    app.append(
+      criarElemento("p", "Seu cadastro está aguardando autorização.")
+    );
+  }
+
+  app.append(sair);
+}
+
+// ==========================================
+// PAINEL ADMINISTRATIVO
+// ==========================================
+
+async function mostrarPainelAdmin(usuario) {
+  app.replaceChildren();
+
+  const titulo = criarElemento("h3", "Painel administrativo SGJ 2026");
+  const identificacao = criarElemento(
+    "p",
+    "Administrador conectado: " + usuario.email
+  );
+
+  const sair = criarElemento("button", "Sair da conta", "logout-button");
+
+  sair.addEventListener("click", sairDaConta);
+
+  const resumo = criarElemento("div", "Carregando alunos...");
+  resumo.id = "student-summary";
+
+  const lista = criarElemento("div", "");
+  lista.id = "student-list";
+
+  const atualizar = criarElemento(
+    "button",
+    "Atualizar lista",
+    "login-button"
+  );
+
+  atualizar.addEventListener("click", carregarAlunosAdmin);
+
+  app.append(
+    titulo,
+    identificacao,
+    sair,
+    atualizar,
+    resumo,
+    lista
+  );
+
+  await carregarAlunosAdmin();
+}
+
+// ==========================================
+// CONSULTAR TODOS OS ALUNOS
+// ==========================================
+
+async function carregarAlunosAdmin() {
+  const resumo = document.getElementById("student-summary");
+  const lista = document.getElementById("student-list");
+
+  if (!resumo || !lista) return;
+
+  resumo.textContent = "Consultando alunos...";
+  lista.replaceChildren();
+
+  const { data, error } = await supabaseClient
+    .from("alunos")
+    .select("id,nome,email,turma,aprovado,criado_em")
+    .order("criado_em", { ascending: false });
+
+  if (error) {
+    resumo.textContent =
+      "Não foi possível carregar os alunos. Confira as permissões do banco.";
+    console.error(error);
+    return;
+  }
+
+  const alunos = data || [];
+
+  const aprovados = alunos.filter(a => a.aprovado === true).length;
+  const aguardando = alunos.filter(a => a.aprovado !== true).length;
+
+  resumo.textContent =
+    "Total: " + alunos.length +
+    " | Aprovados: " + aprovados +
+    " | Aguardando: " + aguardando;
+
+  if (alunos.length === 0) {
+    lista.textContent = "Nenhum aluno cadastrado.";
+    return;
+  }
+
+  alunos.forEach(aluno => {
+    const cartao = criarElemento("article", "", "student-card");
+
+    cartao.append(
+      criarElemento("h4", aluno.nome || "Nome não informado"),
+      criarElemento("p", "E-mail: " + (aluno.email || "Não informado")),
+      criarElemento("p", "Turma: " + (aluno.turma || "Não informada")),
+      criarElemento(
+        "p",
+        aluno.aprovado === true
+          ? "Situação: APROVADO"
+          : "Situação: AGUARDANDO APROVAÇÃO"
+      )
+    );
+
+    lista.append(cartao);
+  });
+}
+
+// ==========================================
+// SAIR DA CONTA
+// ==========================================
+
+async function sairDaConta() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Não foi possível sair. Tente novamente.");
+    return;
+  }
+
+  mostrarLogin();
+}
