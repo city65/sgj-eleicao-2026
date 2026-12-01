@@ -9,49 +9,82 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">🎓 SGJ <span>2026</span></div>
-    <nav>
-      <a href="#inicio">Início</a>
-      <a href="#eleicao">Eleição</a>
-      <a href="#acesso">Entrar</a>
-    </nav>
-  </header>
 
-  <main>
-    <section class="hero" id="inicio">
-      <div class="hero-content">
-        <span class="eyebrow">ESCOLA SILVESTRE GOMES JARDIM</span>
-        <h1>Eleição dos<br><span>Padrinhos e Madrinhas</span></h1>
-        <p>Uma homenagem aos professores que fizeram parte da nossa história.</p>
-        <a class="main-button" href="#acesso">Participar da eleição →</a>
+<header class="topbar">
+  <div class="brand">🎓 SGJ <span>2026</span></div>
+  <nav>
+    <a href="#inicio">Início</a>
+    <a href="#eleicao">Eleição</a>
+    <a href="#acesso">Entrar</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="hero-content">
+      <span class="eyebrow">ESCOLA SILVESTRE GOMES JARDIM</span>
+      <h1>Eleição dos<br><span>Padrinhos e Madrinhas</span></h1>
+      <p>Uma homenagem aos professores que fizeram parte da nossa história.</p>
+      <a class="main-button" href="#acesso">Participar da eleição →</a>
+    </div>
+    <div class="hero-decoration">🎓</div>
+  </section>
+
+  <section class="section" id="eleicao">
+    <span class="eyebrow">FORMANDOS 2026</span>
+    <h2>Uma escolha especial</h2>
+    <p>Conheça os candidatos e participe dessa homenagem.</p>
+
+    <div class="rules">
+      <article>🔐 <b>Voto secreto</b><small>Sua escolha é privada.</small></article>
+      <article>☑️ <b>Um voto</b><small>Uma participação por estudante.</small></article>
+      <article>🏆 <b>Resultado reservado</b><small>Somente a administração consulta os resultados.</small></article>
+    </div>
+  </section>
+
+  <section class="login-section" id="acesso">
+    <h2>Acesse a eleição</h2>
+    <p>Entre com seu Gmail e senha.</p>
+
+    <div id="app">
+      <div id="login-area">
+        <h3 id="form-title">Entrar na conta</h3>
+
+        <form id="auth-form">
+          <label for="email">Gmail ou e-mail</label>
+          <input id="email" type="email" placeholder="seuemail@gmail.com" required>
+
+          <label for="password">Senha</label>
+          <input id="password" type="password" placeholder="Sua senha" minlength="8" required>
+
+          <button id="submit-btn" type="submit">Entrar</button>
+        </form>
+
+        <p id="toggle-text">
+          Ainda não tem conta?
+          <button type="button" id="toggle-btn" class="text-button">
+            Criar conta
+          </button>
+        </p>
+
+        <p id="message" role="status"></p>
       </div>
-      <div class="hero-decoration">🎓</div>
-    </section>
 
-    <section class="section" id="eleicao">
-      <span class="eyebrow">FORMANDOS 2026</span>
-      <h2>Uma escolha especial</h2>
-      <p>Conheça os candidatos e participe dessa homenagem.</p>
-      <div class="rules">
-        <article>🔐 <b>Voto secreto</b><small>Sua escolha é privada.</small></article>
-        <article>☑️ <b>Um voto</b><small>Uma participação por estudante.</small></article>
-        <article>🏆 <b>Resultado reservado</b><small>Somente a administração consulta os resultados.</small></article>
+      <div id="dashboard" hidden>
+        <h3 id="welcome">Bem-vindo!</h3>
+        <p id="account-info"></p>
+        <div id="dashboard-content"></div>
+        <button type="button" id="logout-btn">Sair da conta</button>
       </div>
-    </section>
+    </div>
+  </section>
+</main>
 
-    <section class="login-section" id="acesso">
-      <h2>Acesse a eleição</h2>
-      <p>Entre com seu e-mail e senha autorizados.</p>
-      <div id="app">
-        <p>O sistema de acesso será conectado ao Supabase na próxima etapa.</p>
-      </div>
-    </section>
-  </main>
+<footer>
+  <b>SGJ 2026</b>
+  <p>Uma história, muitas lembranças, uma conquista!</p>
+</footer>
 
-  <footer>
-    <b>SGJ 2026</b>
-    <p>Uma história, muitas lembranças, uma conquista!</p>
-  </footer>
+<script type="module" src="script.js"></script>
 </body>
 </html>
