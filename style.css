@@ -370,3 +370,81 @@ footer p {
     padding: 18px;
   }
 }
+
+
+/* LOGIN SGJ 2026 */
+
+#login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 430px;
+  margin: 25px auto;
+}
+
+#login-form input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #d8e2ee;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.login-button,
+.logout-button {
+  padding: 14px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #12345a;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 8px 4px;
+}
+
+.login-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.logout-button {
+  background: #71839a;
+}
+
+.login-message {
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.login-message.error {
+  color: #b42318;
+}
+
+.student-card {
+  background: white;
+  border: 1px solid #e4ebf3;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 15px;
+  text-align: left;
+}
+
+.student-card h4 {
+  color: #12345a;
+  margin-bottom: 10px;
+}
+
+.student-card p {
+  color: #52677e;
+  font-size: 14px;
+  margin-top: 7px;
+}
+
+#student-summary {
+  margin-top: 22px;
+  padding: 15px;
+  background: #edf5ff;
+  border-radius: 10px;
+  color: #12345a;
+  font-weight: bold;
+}
